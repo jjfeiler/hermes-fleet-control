@@ -5,7 +5,9 @@ from pathlib import Path
 
 import httpx
 
-BASE = os.getenv("HFC_BASE_URL", "http://127.0.0.1:8876")
+from hermes_fleet.urls import normalize_base_url
+
+BASE = normalize_base_url(os.getenv("HFC_BASE_URL", "http://127.0.0.1:8876"))
 ENROL = os.environ["HFC_ENROLLMENT_SECRET"]
 OPERATOR = os.environ["HFC_OPERATOR_TOKEN"]
 headers = {"Authorization": f"Bearer {OPERATOR}"}

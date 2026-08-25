@@ -7,6 +7,7 @@ import httpx
 
 from .connector import capability_manifest
 from .security import sign_payload
+from .urls import api_url, normalize_base_url
 
 
 def heartbeat_once(base_url: str, state_path: Path) -> dict:
@@ -17,7 +18,7 @@ def heartbeat_once(base_url: str, state_path: Path) -> dict:
         "capabilities": {**capability_manifest(), "protocol_version": "1.0"},
     }
     response = httpx.post(
-        f"{base_url}/api/v1/nodes/{credentials['node_id']}/heartbeat",
+        api_url(base_url, "api/v1/nodes", credentials["node_id"], "heartbeat"),
         json=body,
         headers={"X-Node-Signature": sign_payload(credentials["node_secret"], body)},
         timeout=20,
@@ -27,7 +28,7 @@ def heartbeat_once(base_url: str, state_path: Path) -> dict:
 
 
 def main() -> None:
-    base_url = os.getenv("HFC_BASE_URL", "http://127.0.0.1:8876")
+    base_url = normalize_base_url(os.getenv("HFC_BASE_URL", "http://127.0.0.1:8876"))
     state_path = Path(os.getenv("HFC_NODE_STATE", "data/parrot-local.json"))
     interval = max(10, int(os.getenv("HFC_HEARTBEAT_SECONDS", "30")))
     delay = 1

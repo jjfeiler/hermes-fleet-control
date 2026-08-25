@@ -16,7 +16,7 @@
 
 ## Deployment boundary
 
-Do not expose port 8765 directly to an untrusted network. For multiple hosts, use Tailscale plus HTTPS, or a reverse proxy with mTLS. Rotate a node by deleting its record and enrolling it with a fresh token.
+Do not expose port 8876 directly to an untrusted network. For multiple hosts, use Tailscale Serve (see `docs/OPERATIONS.md`) or another HTTPS reverse proxy with mTLS. Rotate a node by deleting its record and enrolling it with a fresh token.
 
 ## Reporting
 

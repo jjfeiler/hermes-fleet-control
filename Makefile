@@ -24,5 +24,11 @@ uninstall-services:
 	./scripts/uninstall-services.sh
 
 status:
-	@systemctl --user is-active hermes-fleet-api.service hermes-fleet-worker.service hermes-fleet-node.service
+	@if [ "$$(uname -s)" = Darwin ]; then \
+		launchctl print gui/$$(id -u)/com.hermes-fleet.api >/dev/null; \
+		launchctl print gui/$$(id -u)/com.hermes-fleet.worker >/dev/null; \
+		launchctl print gui/$$(id -u)/com.hermes-fleet.node >/dev/null || true; \
+	else \
+		systemctl --user is-active hermes-fleet-api.service hermes-fleet-worker.service hermes-fleet-node.service; \
+	fi
 	@curl -fsS http://127.0.0.1:8876/healthz

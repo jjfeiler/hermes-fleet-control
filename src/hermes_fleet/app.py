@@ -15,6 +15,7 @@ from .events import EventBroker
 from .hermes_adapter import HermesCliAdapterV1
 from .schemas import EnrollRequest, EnrollmentTokenRequest, HeartbeatRequest, TaskRequest
 from .security import hash_secret, random_token, verify_signature
+from .tailscale_serve import ServeHandle, enable_serve
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -24,7 +25,17 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     adapter = HermesCliAdapterV1(cfg.hermes_binary, cfg.task_timeout_seconds)
     operator_auth = require_operator(cfg.operator_token)
 
-    app = FastAPI(title="Hermes Fleet Control", version="0.2.0")
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        handle: ServeHandle | None = None
+        if cfg.tailscale_serve:
+            handle = enable_serve(cfg)
+            app.state.tailscale_public_url = handle.public_url
+        yield
+        if handle is not None:
+            handle.disable()
+
+    app = FastAPI(title="Hermes Fleet Control", version="0.2.0", lifespan=lifespan)
     app.state.settings = cfg
     app.state.db = db
 
