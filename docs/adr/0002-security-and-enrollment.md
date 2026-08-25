@@ -14,4 +14,4 @@ This is reversible, local-first and does not weaken host networking. It avoids s
 
 - Token hashes, never raw tokens, are durable.
 - Node secrets are stored in the local control-plane database, which must be mode `0600`; application-level encryption is a documented future hardening step.
-- Multi-host operation requires HTTPS or mTLS before exposing the API beyond loopback.
+- Multi-host operation requires HTTPS before exposing the API beyond loopback. The documented optional path is Tailscale Serve on the API host; mTLS is still out of scope.

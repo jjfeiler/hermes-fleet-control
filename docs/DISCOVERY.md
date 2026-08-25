@@ -45,6 +45,6 @@ The adapter probes `hermes --version`, invokes the profile explicitly, enforces 
 
 ## Known limitations
 
-- The first vertical slice runs a local node connector. Remote transport is deliberately not claimed.
-- Enrollment uses short-lived, single-use tokens and per-node HMAC secrets. Production multi-host deployment should terminate TLS at a trusted reverse proxy or add mTLS.
-- Task execution is synchronous and bounded in this slice; a durable worker queue is the next scaling step.
+- Remote enrolment and heartbeats are supported over a trusted tailnet when the API host enables Tailscale Serve (or another HTTPS terminator). Public-internet Funnel exposure is not claimed.
+- Enrollment uses short-lived, single-use tokens and per-node HMAC secrets. Production multi-host deployment should use that HTTPS path or add mTLS.
+- Task execution is still the bounded worker next to the SQLite database on the API host; remote nodes are not a distributed executor.
